@@ -25,7 +25,8 @@ export default async function EditBlogPage({ params }) {
             title: blog.title,
             description: blog.description,
             blogImage: blog.blogImage,
-            category: blog.category,
+            blogImageKey: blog.blogImageKey,
+            category: blog.category?.id,
           }}
         />
       </div>

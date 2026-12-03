@@ -1,51 +1,22 @@
 import { apiClient } from "@/shared/api/apiClient";
-import { AUTH_API_PATHS } from "./apiPaths";
-import { ApiError } from "next/dist/server/api-utils";
+import { ENDPOINTS } from "@/shared/api/endpoints";
 
 export async function signupUser(payload) {
-  return apiClient(AUTH_API_PATHS.signup, {
+  return apiClient(ENDPOINTS.AUTH.SIGNUP, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify(payload),
   });
 }
 
 export async function loginUser(payload) {
-  const response = await fetch("/api/auth/login", {
+  return apiClient(ENDPOINTS.AUTH.LOGIN, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify(payload),
   });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      data?.message || "Something went wrong.",
-    );
-  }
-
-  return data;
 }
 
 export async function logout() {
-  const response = await fetch("/api/auth/logout", {
+  return apiClient(ENDPOINTS.AUTH.LOGOUT, {
     method: "POST",
   });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    throw new ApiError(
-      response.status,
-      data?.message || "Something went wrong.",
-    );
-  }
-
-  return data;
 }

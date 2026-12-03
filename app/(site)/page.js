@@ -1,15 +1,15 @@
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 import BlogList from "@/features/blog/components/BlogList";
 import { getAllBlogs } from "@/features/blog/api/blogApis";
 
 export default async function Home() {
-  const { data: blogs } = await getAllBlogs();
+  const { data } = await getAllBlogs();
 
   return (
     <>
-      {blogs?.length > 0 ? (
-        <BlogList blogs={blogs} />
+      {data?.length > 0 ? (
+        <BlogList blogs={data} />
       ) : (
         <div className="flex items-center justify-center h-screen">
           No blogs found.

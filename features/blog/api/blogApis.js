@@ -1,51 +1,36 @@
 import { apiClient } from "@/shared/api/apiClient";
-import { BLOG_API_PATHS } from "./apiPaths";
+import { ENDPOINTS } from "@/shared/api/endpoints";
 
 export function getBlogCategories() {
-  return apiClient(BLOG_API_PATHS.categories);
+  return apiClient(ENDPOINTS.BLOGS.CATEGORIES);
 }
 
 export function getAllBlogs() {
-  return apiClient(BLOG_API_PATHS.getAllBlogs);
+  return apiClient(ENDPOINTS.BLOGS.ALL_BLOGS, {
+    cache: "no-store",
+  });
 }
 
 export function getBlogDetails(id) {
-  return apiClient(`${BLOG_API_PATHS.getBlogDetails}/${id}`);
+  return apiClient(`${ENDPOINTS.BLOGS.BLOG_BY_ID(id)}`);
 }
 
 export function createBlog(payload) {
-  return apiClient(BLOG_API_PATHS.create, {
+  return apiClient(ENDPOINTS.BLOGS.CREATE, {
     method: "POST",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify(payload),
   });
 }
 
 export function updateBlog(id, payload) {
-  return apiClient(`${BLOG_API_PATHS.update}/${id}`, {
+  return apiClient(`${ENDPOINTS.BLOGS.UPDATE(id)}`, {
     method: "PUT",
-    credentials: "include",
-    headers: {
-      "Content-Type": "application/json",
-    },
     body: JSON.stringify(payload),
   });
 }
 
-export function uploadFile(formData) {
-  return apiClient(BLOG_API_PATHS.upload, {
-    method: "POST",
-    credentials: "include",
-    body: formData,
-  });
-}
-
 export function deleteBlog(id) {
-  return apiClient(`${BLOG_API_PATHS.delete}/${id}`, {
+  return apiClient(`${ENDPOINTS.BLOGS.DELETE(id)}`, {
     method: "DELETE",
-    credentials: "include",
   });
 }

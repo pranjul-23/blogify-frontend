@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { uploadFile } from "../../features/blog/api/blogApis";
+import { uploadFile } from "../../features/upload/api/uploadApis";
 
 export default function FileUpload({ folder, onUploadSuccess }) {
   const [isUploading, setIsUploading] = useState(false);
@@ -17,11 +17,11 @@ export default function FileUpload({ folder, onUploadSuccess }) {
       const { data: uploadedFile } = await uploadFile(formData);
       onUploadSuccess({
         filename: uploadedFile.filename,
-        filepath: uploadedFile.filepath,
+        filepath: uploadedFile.url,
+        fileKey: uploadedFile.key,
       });
       setError("");
     } catch (error) {
-      console.log(error);
       console.error(error);
       setError(error?.message);
     } finally {

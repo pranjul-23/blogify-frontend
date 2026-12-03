@@ -12,7 +12,8 @@ const initialState = {
   title: "",
   description: "",
   blogImage: "",
-  category: "Startup",
+  category: "",
+  blogImageKey: "",
 };
 
 export default function BlogForm({
@@ -37,16 +38,23 @@ export default function BlogForm({
     initialValues,
     validationSchema: blogSchema,
     onSubmit: async (values) => {
+      const payload = {
+        title: values.title,
+        description: values.description,
+        blogImageKey: values.blogImageKey,
+        category: Number(values.category),
+      };
       try {
         if (mode === "create") {
-          await createBlog(values);
+          await createBlog(payload);
           toast.success("Blog published successfully!");
           resetForm();
         } else {
-          await updateBlog(blogId, values);
+          await updateBlog(blogId, payload);
           toast.success("Blog updated successfully!");
         }
         router.push("/");
+        router.refresh();
       } catch (error) {
         toast.error(error.message);
       } finally {
@@ -57,7 +65,9 @@ export default function BlogForm({
 
   const onUploadSuccess = (file) => {
     setFieldValue("blogImage", file.filepath);
+    setFieldValue("blogImageKey", file.fileKey);
   };
+
   return (
     <form onSubmit={handleSubmit}>
       <div className="mb-3">
@@ -107,11 +117,11 @@ export default function BlogForm({
         )}
         <FileUpload folder="blogs" onUploadSuccess={onUploadSuccess} />
 
-        {/* {touched.blogImage && errors.blogImage && (
+        {touched.blogImage && errors.blogImage && (
           <p className="text-sm text-red-500 font-medium mt-1">
             {errors.blogImage}
           </p>
-        )} */}
+        )}
       </div>
       <div className="mb-3">
         <label className="block text-sm mb-1">Category</label>
@@ -122,8 +132,11 @@ export default function BlogForm({
           onChange={handleChange}
           className="w-full border rounded-sm p-2"
         >
+          <option value="" disabled>
+            Select a category
+          </option>
           {categories?.map((category) => (
-            <option key={category.id} value={category.name}>
+            <option key={category.id} value={category.id}>
               {category.name}
             </option>
           ))}

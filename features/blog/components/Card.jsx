@@ -19,7 +19,7 @@ const Card = ({ blog, icon = null }) => {
         />
       </Link>
       <p className="text-sm text-white bg-black px-1 mt-5 ml-5 inline-block">
-        {blog.category}
+        {blog.category?.name}
       </p>
       <div className="p-5">
         <h5 className="text-lg mb-5 font-medium tracking-tight text-gray-900">
