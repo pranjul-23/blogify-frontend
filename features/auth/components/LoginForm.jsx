@@ -1,40 +1,41 @@
 "use client";
-import { useFormik } from "formik";
+
+import { z } from "zod";
+import { useActionState } from "react";
 import { useRouter } from "next/navigation";
-import { loginSchema } from "../validation/loginSchema";
-import { loginUser } from "../api/authApis";
 import toast from "react-hot-toast";
 import Link from "next/link";
+import { loginFormAction } from "../actions/loginFormAction";
 
-const initialState = {
+const defaultValues = {
   email: "",
   password: "",
 };
 
 export default function LoginForm() {
   const router = useRouter();
-  const {
-    values,
-    handleChange,
-    handleBlur,
-    handleSubmit,
-    touched,
-    errors,
-    isSubmitting,
-  } = useFormik({
-    initialValues: initialState,
-    validationSchema: loginSchema,
-    onSubmit: async (values) => {
-      try {
-        await loginUser(values);
-        toast.success("Logged in successfully.");
+  const [state, formAction, isPending] = useActionState(
+    async (prevState, formData) => {
+      const result = await loginFormAction({ prevState, formData });
+
+      if (result.success) {
+        toast.success(result.message);
         router.replace("/");
-        router.refresh();
-      } catch (error) {
-        toast.error(error.message);
+      } else {
+        toast.error(result.message);
       }
+
+      return result;
     },
-  });
+    {
+      success: false,
+      message: "",
+      errors: {},
+      values: {
+        ...defaultValues,
+      },
+    },
+  );
 
   return (
     <div className="flex items-center justify-center p-8">
@@ -43,7 +44,7 @@ export default function LoginForm() {
 
         <p className="mt-2 text-gray-500">Start your blogging journey.</p>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-5">
+        <form action={formAction} className="mt-4 space-y-5" noValidate>
           <div className="mb-3">
             <label className="block text-sm font-medium mb-1">Email</label>
             <input
@@ -51,12 +52,12 @@ export default function LoginForm() {
               name="email"
               placeholder="Enter your email"
               className="w-full rounded-lg border py-3 px-2"
-              value={values.email}
-              onChange={handleChange}
-              onBlur={handleBlur}
+              defaultValue={state.values.email}
             />
-            {touched && errors && (
-              <p className="text-sm text-red-500 mt-1">{errors.email}</p>
+            {state.errors?.email?.[0] && (
+              <p className="text-sm text-red-500 mt-1">
+                {state.errors?.email?.[0]}
+              </p>
             )}
           </div>
           <div className="mb-3">
@@ -66,18 +67,19 @@ export default function LoginForm() {
               name="password"
               placeholder="Enter your password"
               className="w-full rounded-lg border py-3 px-2"
-              value={values.password}
-              onChange={handleChange}
-              onBlur={handleBlur}
+              defaultValue={state.values.password}
             />
-            {touched && errors && (
-              <p className="text-sm text-red-500 mt-1">{errors.password}</p>
+
+            {state.errors?.password?.[0] && (
+              <p className="text-sm text-red-500 mt-1">
+                {state.errors?.password?.[0]}
+              </p>
             )}
           </div>
           <button
             type="submit"
             className="w-full rounded-lg bg-blue-700 py-3 text-white cursor-pointer disabled:bg-gray-400"
-            disabled={isSubmitting}
+            disabled={isPending}
           >
             Login
           </button>

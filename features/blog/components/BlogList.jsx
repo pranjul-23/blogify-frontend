@@ -13,7 +13,7 @@ const BlogList = ({ blogs }) => {
     (category) => {
       setCurrentTab(category);
       const filteredList = blogs?.filter((blog) =>
-        category === "All" ? true : blog.category === category,
+        category === "All" ? true : blog.category?.name === category,
       );
       setFilteredBlogs(filteredList);
     },
@@ -24,9 +24,15 @@ const BlogList = ({ blogs }) => {
     <>
       <CategoryTab currentTab={currentTab} onTabChange={handleTabChange} />
       <div className="flex flex-wrap justify-center gap-2 gap-y-10 mb-16 xl:mx-24">
-        {filteredBlogs?.map((blog) => (
-          <Card key={blog._id} blog={blog} icon={assets.arrow} />
-        ))}
+        {filteredBlogs?.length > 0 ? (
+          filteredBlogs?.map((blog) => (
+            <Card key={blog._id} blog={blog} icon={assets.arrow} />
+          ))
+        ) : (
+          <div className="flex items-center justify-center h-screen">
+            No blogs found.
+          </div>
+        )}
       </div>
     </>
   );

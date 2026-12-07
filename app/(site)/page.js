@@ -1,7 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import BlogList from "@/features/blog/components/BlogList";
-import { getAllBlogs } from "@/features/blog/api/blogApis";
+import { getAllBlogs } from "@/features/blog/api/blogServerApis";
 
 export default async function Home() {
   const { data } = await getAllBlogs();

@@ -1,10 +1,10 @@
 export const dynamic = "force-dynamic";
 
 import Avatar from "@/shared/components/Avatar";
-import { getCurrentUser } from "@/shared/api/api-server";
+import { getCurrentUser } from "@/features/user/api/userApis";
 
 export default async function ProfilePage() {
-  const { data: user } = await getCurrentUser();
+  let user = await getCurrentUser();
 
   return (
     <div className="min-h-[calc(100vh-160px)] bg-gray-100 py-10 px-4">

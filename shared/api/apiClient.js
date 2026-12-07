@@ -39,9 +39,19 @@ export async function apiClient(url, options = {}) {
     }
   }
 
+  if (response.status === 401) {
+    if (typeof window !== "undefined") {
+      // Client-side: force full reload to "/" so stale Navbar/user state resets
+      if (window.location.pathname !== "/") {
+        window.location.replace("/");
+      }
+    }
+  }
+
   if (!response.ok) {
     const errorMessage =
       data?.message ||
+      (typeof data?.error === "string" ? data.error : null) ||
       data?.errors?.file?.[0] ||
       (typeof data?.errors === "string" ? data.errors : null) ||
       (typeof data === "string" && data.length < 200 ? data : null) ||

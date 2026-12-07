@@ -1,12 +1,18 @@
-import * as Yup from "yup";
+import { z } from "zod";
 
-export const signupSchema = Yup.object({
-  fullName: Yup.string().required("Name is required"),
-  email: Yup.string().email("Invalid email").required("Email is required"),
-  password: Yup.string()
-    .min(6, "Minimum six characters")
-    .required("Password is required"),
-  confirmPassword: Yup.string()
-    .oneOf([Yup.ref("password")], "Passwords must match")
-    .required("Confirm your password"),
-});
+export const signupSchema = z
+  .object({
+    fullName: z
+      .string()
+      .min(1, "Name is required.")
+      .min(2, "Name must be at least 2 characters.")
+      .max(100, "Name cannot exceed 100 characters."),
+    email: z.email("Please enter a valid email.").trim().toLowerCase(),
+    password: z.string("").min(6, "Password must be at least 6 characters."),
+    confirmPassword: z.string().min(1, "Please confirm your password."),
+    role: z.string().min(1, "Role is required"),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+  });

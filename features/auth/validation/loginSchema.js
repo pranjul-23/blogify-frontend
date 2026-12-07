@@ -1,8 +1,6 @@
-import * as Yup from "yup";
+import { z } from "zod";
 
-export const loginSchema = Yup.object({
-  email: Yup.string().email("Invalid email").required("Email is required"),
-  password: Yup.string()
-    .min(6, "Minimum six characters")
-    .required("Password is required"),
+export const loginSchema = z.object({
+  email: z.email("Please enter a valid email.").trim().toLowerCase(),
+  password: z.string("").min(6, "Password must be at least 6 characters."),
 });

@@ -5,11 +5,11 @@ export function getBlogCategories() {
   return apiClient(ENDPOINTS.BLOGS.CATEGORIES);
 }
 
-export function getAllBlogs() {
-  return apiClient(ENDPOINTS.BLOGS.ALL_BLOGS, {
-    cache: "no-store",
-  });
-}
+// export function getAllBlogs() {
+//   return apiClient(ENDPOINTS.BLOGS.ALL_BLOGS, {
+//     cache: "no-store",
+//   });
+// }
 
 export function getBlogDetails(id) {
   return apiClient(`${ENDPOINTS.BLOGS.BLOG_BY_ID(id)}`);

@@ -1,14 +1,13 @@
 "use client";
 
-import { useFormik } from "formik";
+import { useState, useTransition, useActionState } from "react";
 import toast from "react-hot-toast";
 import FileUpload from "../../../shared/components/FileUpload";
-import { blogSchema } from "../validation/blogSchema";
-import { createBlog, updateBlog } from "../api/blogApis";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { blogFormAction } from "../actions/blogFormAction";
 
-const initialState = {
+const defaultValues = {
   title: "",
   description: "",
   blogImage: "",
@@ -17,73 +16,75 @@ const initialState = {
 };
 
 export default function BlogForm({
-  initialValues = initialState,
+  initialValues = defaultValues,
   categories,
   mode = "create",
   blogId = null,
 }) {
-  const router = useRouter();
-  const {
-    values,
-    errors,
-    touched,
-    setFieldValue,
-    handleBlur,
-    handleChange,
-    handleSubmit,
-    isSubmitting,
-    setSubmitting,
-    resetForm,
-  } = useFormik({
-    initialValues,
-    validationSchema: blogSchema,
-    onSubmit: async (values) => {
-      const payload = {
-        title: values.title,
-        description: values.description,
-        blogImageKey: values.blogImageKey,
-        category: Number(values.category),
-      };
-      try {
-        if (mode === "create") {
-          await createBlog(payload);
-          toast.success("Blog published successfully!");
-          resetForm();
-        } else {
-          await updateBlog(blogId, payload);
-          toast.success("Blog updated successfully!");
-        }
-        router.push("/");
-        router.refresh();
-      } catch (error) {
-        toast.error(error.message);
-      } finally {
-        setSubmitting(false);
-      }
-    },
+  const [imageData, setImageData] = useState({
+    blogImage: initialValues.blogImage ?? "",
+    blogImageKey: initialValues.blogImageKey ?? "",
   });
+  const [isNavigating, startTransition] = useTransition();
+  const router = useRouter();
+
+  const [state, formAction, isPending] = useActionState(
+    async (prevState, formData) => {
+      const result = await blogFormAction({
+        prevState,
+        formData,
+        mode,
+        blogId,
+        imageData,
+      });
+
+      if (result.success) {
+        toast.success(result.message);
+        startTransition(() => {
+          router.push("/");
+          router.refresh();
+        });
+      } else if (result.message) {
+        toast.error(result.message);
+      }
+
+      return result;
+    },
+    {
+      success: false,
+      message: "",
+      errors: {},
+      values: {
+        ...defaultValues,
+        ...initialValues,
+      },
+    },
+  );
 
   const onUploadSuccess = (file) => {
-    setFieldValue("blogImage", file.filepath);
-    setFieldValue("blogImageKey", file.fileKey);
+    setImageData((prev) => ({
+      ...prev,
+      blogImage: file.filepath,
+      blogImageKey: file.fileKey,
+    }));
   };
 
+  const isSubmitting = isPending || isNavigating;
+
   return (
-    <form onSubmit={handleSubmit}>
+    <form action={formAction} noValidate>
       <div className="mb-3">
         <label className="block text-sm mb-1">Title</label>
         <input
           type="text"
           name="title"
           placeholder="Enter the title"
-          value={values.title}
-          onBlur={handleBlur}
-          onChange={handleChange}
+          defaultValue={state.values.title}
           className="w-full border rounded-lg py-3 px-2"
         />
-        {touched.title && errors.title && (
+        {state.errors?.title?.[0] && (
           <p className="text-sm text-red-500 font-medium mt-1">
-            {errors.title}
+            {state.errors.title[0]}
           </p>
         )}
       </div>
@@ -91,22 +92,20 @@ export default function BlogForm({
         <label className="block text-sm mb-1">Description</label>
         <textarea
           name="description"
-          value={values.description}
-          onBlur={handleBlur}
-          onChange={handleChange}
+          defaultValue={state.values.description}
           className="w-full border rounded-lg py-3 px-2"
         ></textarea>
-        {touched.description && errors.description && (
+        {state.errors?.description?.[0] && (
           <p className="text-sm text-red-500 font-medium mt-1">
-            {errors.description}
+            {state.errors.description[0]}
           </p>
         )}
       </div>
       <div className="mb-3">
         <label className="block text-sm mb-1">Blog Image</label>
-        {values.blogImage && (
+        {imageData.blogImage && (
           <Image
-            src={values.blogImage}
+            src={imageData.blogImage}
             width={800}
             height={400}
             alt="blog_pic"
@@ -117,9 +116,9 @@ export default function BlogForm({
         )}
         <FileUpload folder="blogs" onUploadSuccess={onUploadSuccess} />
 
-        {touched.blogImage && errors.blogImage && (
+        {state.errors?.blogImageKey?.[0] && (
           <p className="text-sm text-red-500 font-medium mt-1">
-            {errors.blogImage}
+            {state.errors.blogImageKey[0]}
           </p>
         )}
       </div>
@@ -127,9 +126,8 @@ export default function BlogForm({
         <label className="block text-sm mb-1">Category</label>
         <select
           name="category"
-          value={values.category}
-          onBlur={handleBlur}
-          onChange={handleChange}
+          key={state.values.category}
+          defaultValue={state.values.category}
           className="w-full border rounded-sm p-2"
         >
           <option value="" disabled>
@@ -141,6 +139,11 @@ export default function BlogForm({
             </option>
           ))}
         </select>
+        {state.errors?.category?.[0] && (
+          <p className="text-sm text-red-500 font-medium mt-1">
+            {state.errors.category[0]}
+          </p>
+        )}
       </div>
       <button
         type="submit"

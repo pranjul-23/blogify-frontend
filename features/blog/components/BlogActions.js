@@ -1,5 +1,6 @@
 "use client";
 
+import { useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import toast from "react-hot-toast";
@@ -7,6 +8,7 @@ import { deleteBlog } from "../api/blogApis";
 
 export default function BlogActions({ blogId }) {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
 
   const handleBlogDelete = async () => {
     try {
@@ -15,7 +17,11 @@ export default function BlogActions({ blogId }) {
       }
       await deleteBlog(blogId);
       toast.success("Blog deleted successfully.");
-      router.push("/");
+
+      startTransition(() => {
+        router.push("/");
+        router.refresh();
+      });
     } catch (error) {
       toast.error(error.message);
     }
@@ -32,7 +38,7 @@ export default function BlogActions({ blogId }) {
         onClick={handleBlogDelete}
         className="px-3 py-1 bg-red-600 text-white rounded cursor-pointer"
       >
-        Delete
+        {isPending ? "Deleting..." : "Delete"}
       </button>
     </div>
   );

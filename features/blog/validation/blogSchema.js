@@ -1,8 +1,18 @@
-import * as Yup from "yup";
+import { z } from "zod";
 
-export const blogSchema = Yup.object({
-  title: Yup.string().required("Title is required"),
-  description: Yup.string().required("Description is required"),
-  blogImage: Yup.string().required("Image is required"),
-  category: Yup.number().required("Category is required"),
+export const blogSchema = z.object({
+  title: z
+    .string()
+    .trim()
+    .min(5, "Title must be at least 5 characters.")
+    .max(150, "Title cannot exceed 150 characters."),
+  description: z
+    .string()
+    .trim()
+    .min(20, "Content must be at least 20 characters."),
+  category: z.coerce
+    .number("Please select a valid category.")
+    .int()
+    .positive("Please select a category."),
+  blogImageKey: z.string().trim().min(1, "Please upload a cover image."),
 });

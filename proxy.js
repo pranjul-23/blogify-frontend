@@ -9,5 +9,10 @@ export function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/blogs/create", "/blogs/edit/:path*", "/blogs/my-blogs"],
+  matcher: [
+    "/blogs/create",
+    "/blogs/edit/:path*",
+    "/blogs/my-blogs",
+    "/user/me",
+  ],
 };

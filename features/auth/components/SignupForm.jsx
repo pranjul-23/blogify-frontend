@@ -1,14 +1,14 @@
 "use client";
-import { useFormik } from "formik";
+
+import { useState, useActionState } from "react";
 import { useRouter } from "next/navigation";
-import { signupSchema } from "../validation/signupSchema";
-import { signupUser } from "../api/authApis";
 import toast from "react-hot-toast";
 import { formatRole } from "@/utils/formatRole";
 import FileUpload from "@/shared/components/FileUpload";
 import Link from "next/link";
+import { signupFormAction } from "../actions/signupFormAction";
 
-const initialState = {
+const defaultValues = {
   fullName: "",
   email: "",
   password: "",
@@ -20,32 +20,38 @@ const initialState = {
 export default function SignupForm() {
   const router = useRouter();
   const roles = ["USER", "ADMIN"];
-  const {
-    values,
-    handleChange,
-    handleBlur,
-    handleSubmit,
-    touched,
-    errors,
-    isSubmitting,
-    setFieldValue,
-  } = useFormik({
-    initialValues: initialState,
-    validationSchema: signupSchema,
-    onSubmit: async (values) => {
-      try {
-        await signupUser(values);
-        toast.success("User created successfully.");
-        router.replace("/login");
-      } catch (error) {
-        toast.error(error.message);
-      }
-    },
-  });
+  const [profileImage, setProfileImage] = useState("");
 
   const onUploadSuccess = (file) => {
-    setFieldValue("profileImage", file.filepath);
+    setProfileImage(file.filePath);
   };
+
+  const [state, formAction, isPending] = useActionState(
+    async (prevState, formData) => {
+      const result = await signupFormAction({
+        prevState,
+        formData,
+        profileImage,
+      });
+
+      if (result.success) {
+        toast.success(result.message);
+        router.replace("/login");
+      } else {
+        toast.error(result.message);
+      }
+
+      return result;
+    },
+    {
+      success: false,
+      message: "",
+      errors: {},
+      values: {
+        ...defaultValues,
+      },
+    },
+  );
 
   return (
     <div className="flex items-center justify-center p-8">
@@ -54,7 +60,7 @@ export default function SignupForm() {
 
         <p className="mt-2 text-gray-500">Start your blogging journey.</p>
 
-        <form onSubmit={handleSubmit} className="mt-4 space-y-5">
+        <form action={formAction} className="mt-4 space-y-5" noValidate>
           <div className="mb-3">
             <label className="block text-sm font-medium mb-1">Full Name</label>
             <input
@@ -62,12 +68,12 @@ export default function SignupForm() {
               name="fullName"
               placeholder="Enter your name"
               className="w-full rounded-lg border py-3 px-2"
-              value={values.fullName}
-              onChange={handleChange}
-              onBlur={handleBlur}
+              defaultValue={state.values.fullName}
             />
-            {touched.fullName && errors.fullName && (
-              <p className="text-sm text-red-500 mt-1">{errors.fullName}</p>
+            {state.errors?.fullName?.[0] && (
+              <p className="text-sm text-red-500 mt-1">
+                {state.errors?.fullName?.[0]}
+              </p>
             )}
           </div>
           <div className="mb-3">
@@ -77,12 +83,12 @@ export default function SignupForm() {
               name="email"
               placeholder="Enter your email"
               className="w-full rounded-lg border py-3 px-2"
-              value={values.email}
-              onChange={handleChange}
-              onBlur={handleBlur}
+              defaultValue={state.values.email}
             />
-            {touched.email && errors.email && (
-              <p className="text-sm text-red-500 mt-1">{errors.email}</p>
+            {state.errors?.email?.[0] && (
+              <p className="text-sm text-red-500 mt-1">
+                {state.errors?.email?.[0]}
+              </p>
             )}
           </div>
           <div className="mb-3">
@@ -92,12 +98,12 @@ export default function SignupForm() {
               name="password"
               placeholder="Enter your password"
               className="w-full rounded-lg border py-3 px-2"
-              value={values.password}
-              onChange={handleChange}
-              onBlur={handleBlur}
+              defaultValue={state.values.password}
             />
-            {touched.password && errors.password && (
-              <p className="text-sm text-red-500 mt-1">{errors.password}</p>
+            {state.errors?.password?.[0] && (
+              <p className="text-sm text-red-500 mt-1">
+                {state.errors?.password?.[0]}
+              </p>
             )}
           </div>
           <div className="mb-3">
@@ -109,13 +115,11 @@ export default function SignupForm() {
               name="confirmPassword"
               placeholder="Confirm password"
               className="w-full rounded-lg border py-3 px-2"
-              value={values.confirmPassword}
-              onChange={handleChange}
-              onBlur={handleBlur}
+              defaultValue={state.values.confirmPassword}
             />
-            {touched.confirmPassword && errors.confirmPassword && (
+            {state.errors?.confirmPassword?.[0] && (
               <p className="text-sm text-red-500 mt-1">
-                {errors.confirmPassword}
+                {state.errors?.confirmPassword?.[0]}
               </p>
             )}
           </div>
@@ -124,10 +128,8 @@ export default function SignupForm() {
             <select
               name="role"
               id="role"
-              value={values.role}
               className="w-full rounded-lg border py-3 px-2"
-              onChange={handleChange}
-              onBlur={handleBlur}
+              defaultValue={state.values.role}
             >
               {roles.map((role, index) => (
                 <option key={index} value={role}>
@@ -145,7 +147,7 @@ export default function SignupForm() {
           <button
             type="submit"
             className="w-full rounded-lg bg-blue-700 py-3 text-white cursor-pointer disabled:bg-gray-400"
-            disabled={isSubmitting}
+            disabled={isPending}
           >
             Sign up
           </button>

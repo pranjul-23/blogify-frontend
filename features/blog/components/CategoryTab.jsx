@@ -1,50 +1,50 @@
-import { memo } from "react";
+"use client";
 
-const CategoryTab = ({ currentTab, onTabChange }) => {
+import { useState, useEffect, memo } from "react";
+import { getBlogCategories } from "../api/blogApis";
+
+function CategoryTab({ currentTab, onTabChange }) {
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const result = await getBlogCategories();
+        setCategories(result?.data);
+      } catch (error) {
+        console.error(error);
+      }
+    };
+    fetchCategories();
+  }, []);
+
   return (
     <div className="flex justify-center gap-6 my-10">
       <button
-        className={
+        className={`${
           currentTab === "All"
             ? "bg-blue-700 text-white py-1 px-4 rounded-sm"
             : ""
-        }
+        } cursor-pointer`}
         onClick={() => onTabChange("All")}
       >
         All
       </button>
-      <button
-        className={
-          currentTab === "Technology"
-            ? "bg-blue-700 text-white py-1 px-4 rounded-sm"
-            : ""
-        }
-        onClick={() => onTabChange("Technology")}
-      >
-        Technology
-      </button>
-      <button
-        className={
-          currentTab === "Startup"
-            ? "bg-blue-700 text-white py-1 px-4 rounded-sm"
-            : ""
-        }
-        onClick={() => onTabChange("Startup")}
-      >
-        Startup
-      </button>
-      <button
-        className={
-          currentTab === "Lifestyle"
-            ? "bg-blue-700 text-white py-1 px-4 rounded-sm"
-            : ""
-        }
-        onClick={() => onTabChange("Lifestyle")}
-      >
-        Lifestyle
-      </button>
+      {categories.map((category) => (
+        <button
+          key={category.id}
+          className={`${
+            currentTab === category?.name
+              ? "bg-blue-700 text-white py-1 px-4 rounded-sm"
+              : ""
+          } cursor-pointer`}
+          onClick={() => onTabChange(category?.name)}
+        >
+          {category?.name}
+        </button>
+      ))}
     </div>
   );
-};
+}
 
 export default memo(CategoryTab);
